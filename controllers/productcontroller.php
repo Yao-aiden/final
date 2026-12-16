@@ -34,6 +34,13 @@ class ProductController extends Controller {
     }
 
     private function saveProduct($data, $editing) {
+        if (empty($data)) {
+            http_response_code(413);
+            $this->flash('Upload too large. Please choose a smaller image.', 'danger');
+            $this->index();
+            return false;
+        }
+
         $current = null;
         if ($editing) {
             $current = $this->model->readById($data['original_product_num'] ?? '');
@@ -41,12 +48,6 @@ class ProductController extends Controller {
                 http_response_code(404);
                 exit('Product not found.');
             }
-        }
-        if (empty($data)) {
-            http_response_code(413);
-            $this->flash('Upload too large. Please choose a smaller image.', 'danger');
-            $this->index();
-            return false;
         }
 
         $previous = $current['fld_product_image'] ?? '';
@@ -84,6 +85,15 @@ class ProductController extends Controller {
         if (!$this->saveProduct($data, false)) return;
         $this->flash('Product created successfully.', 'success');
         $this->index();
+    }
+
+    public function details($id = '') {
+        $product = $this->model->readById($id);
+        if (!$product) {
+            http_response_code(404);
+            exit('Product not found.');
+        }
+        $this->view('productdetails', ['product' => $product]);
     }
 
     public function edit($id) {

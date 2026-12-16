@@ -25,7 +25,7 @@ $page = $parts[0];
 $action = $parts[1] ?? 'index';
 $crud = ['index', 'save', 'edit', 'update', 'delete'];
 $allowed = [
-    'productcontroller' => IS_ADMIN ? $crud : ['index'],
+    'productcontroller' => IS_ADMIN ? array_merge($crud, ['details']) : ['index', 'details'],
     'ordercontroller' => array_merge($crud, ['invoice']),
     'orderdetailcontroller' => $crud
 ];

@@ -189,7 +189,14 @@ ob_start();
                 <?php foreach ($products as $product): ?>
                     <tr>
                         <td><?php echo htmlspecialchars($product['fld_product_num']); ?></td>
-                        <td><?php echo htmlspecialchars($product['fld_product_name']); ?></td>
+                        <td>
+                            <a href="<?= BASE_URL ?>productcontroller/details/<?= rawurlencode($product['fld_product_num']) ?>" title="Product details">
+                                <?php if (!empty($product['fld_product_image'])): ?>
+                                    <img src="<?= BASE_URL ?>images/<?= htmlspecialchars($product['fld_product_image']) ?>" alt="" class="rounded border me-2" width="64" loading="lazy">
+                                <?php endif; ?>
+                                <?php echo htmlspecialchars($product['fld_product_name']); ?>
+                            </a>
+                        </td>
                         <td>$<?php echo number_format((float)$product['fld_product_price'], 2); ?></td>
                         <td><?php echo htmlspecialchars($product['fld_product_brand']); ?></td>
                         <td>
