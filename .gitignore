@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+.vscode/
+database.sql
+config.php
+*.sql
+!schema.sql
