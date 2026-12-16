@@ -1,4 +1,6 @@
 RewriteEngine On
+RewriteRule ^(views|controllers|models|core)(/|$) - [F,L,NC]
+RewriteRule ^(config.*|.*\.sql|\..*)$ - [F,L,NC]
 RewriteBase /users/a215501/final/
 
 # If the request is not pointing to a real file or folder

@@ -54,13 +54,13 @@
               </div>
                            
               <div class="d-inline-block align-middle ms-2 text-start">
-                <h6 class="mb-0 text-nowrap">User</h6>
-                <small class="text-white-50 text-nowrap d-block">user@email.com</small>
+                <h6 class="mb-0 text-nowrap"><?= htmlspecialchars(CURRENT_STAFF['fld_staff_name']) ?></h6>
+                <small class="text-white-50 text-nowrap d-block"><?= htmlspecialchars(CURRENT_STAFF['fld_staff_email']) ?></small>
               </div>
                          
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="">Logout</a></li>
+              <li><a class="dropdown-item" href="<?= BASE_URL ?>authcontroller/logout">Logout</a></li>
             </ul>
           </div>
  
