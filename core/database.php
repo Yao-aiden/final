@@ -7,11 +7,12 @@ class Database {
     public function __construct() {
         try {
             // Create the PDO connection
-            $this->connection = new PDO("mysql:host=lrgs.ftsm.ukm.my;dbname=a215501", "a215501", "YOUR_DATABASE_PASSWORD");
+            $this->connection = new PDO(DB_DSN, DB_USER, DB_PASSWORD);
             $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch (PDOException $e) {
             // Handle connection errors gracefully
-            echo "Database connection failed: " . $e->getMessage();
+            http_response_code(503);
+            echo "Database unavailable.";
             exit;
         }
     }

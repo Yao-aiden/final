@@ -31,8 +31,33 @@ class StaffController extends Controller {
         ]);
     }
 
-    public function save() {
+    private function staffData($editing) {
         $data = $_POST;
+        $data['staff_num'] = trim($data['staff_num'] ?? '');
+        $data['staff_password'] = $data['staff_password'] ?? '';
+        if (!preg_match('/^[A-Za-z0-9_-]+$/', $data['staff_num']) ||
+            !in_array($data['staff_role'] ?? '', ['Admin', 'Normal Staff'], true) ||
+            (!$editing && $data['staff_password'] === '') ||
+            !filter_var($data['staff_email'] ?? '', FILTER_VALIDATE_EMAIL) ||
+            trim($data['staff_name'] ?? '') === '' || trim($data['staff_phone'] ?? '') === '') {
+            http_response_code(422);
+            exit('Please check the staff details.');
+        }
+        $old = $editing ? $data['original_staff_num'] : null;
+        if ($old === $_SESSION['staff_id'] && ($data['staff_role'] !== 'Admin' || $old !== $data['staff_num'])) {
+            http_response_code(403);
+            exit('You cannot change your own staff ID or role.');
+        }
+        if ($old !== $data['staff_num'] && $this->model->readById($data['staff_num'])) {
+            $this->flash('Staff ID already exists.', 'danger');
+            return null;
+        }
+        return $data;
+    }
+
+    public function save() {
+        $data = $this->staffData(false);
+        if (!$data) return $this->index();
         $this->model->create($data);
 
         $this->flash('Staff created successfully.', 'success');
@@ -53,7 +78,8 @@ class StaffController extends Controller {
     }
 
     public function update() {
-      $data = $_POST;
+      $data = $this->staffData(true);
+      if (!$data) return $this->index();
       $this->model->update($data);
 
       $this->flash('Staff updated successfully.', 'success');
@@ -66,6 +92,10 @@ class StaffController extends Controller {
           exit;
       }
 
+      if ($astaff['fld_staff_num'] === $_SESSION['staff_id']) {
+          http_response_code(403);
+          exit('You cannot delete your own account.');
+      }
       $this->model->delete($id);
       $this->flash('Staff deleted successfully.', 'danger');
       $this->index();

@@ -60,6 +60,18 @@ ob_start();
                     </div>
                 </div>
 
+                <div class="col-md-6">
+                    <label for="staff_password" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="staff_password" id="staff_password" autocomplete="new-password" <?= isset($astaff) ? 'placeholder="Leave blank to keep the password"' : 'required' ?>>
+                    <div class="invalid-feedback">Please enter a password.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="staff_role" class="form-label">Role</label>
+                    <select class="form-select" id="staff_role" name="staff_role" required>
+                        <option>Normal Staff</option>
+                        <option <?= ($astaff['fld_staff_role'] ?? '') === 'Admin' ? 'selected' : '' ?>>Admin</option>
+                    </select>
+                </div>
             </div>
 
             <hr class="mt-4 mb-3">
@@ -106,6 +118,7 @@ ob_start();
 
                         <th>Phone</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -116,6 +129,7 @@ ob_start();
                         <td><?= htmlspecialchars($row['fld_staff_name'] ?? '') ?></td>
                         <td><?= htmlspecialchars($row['fld_staff_phone'] ?? '') ?></td>
                         <td><?= htmlspecialchars($row['fld_staff_email'] ?? '') ?></td>
+                        <td><?= htmlspecialchars($row['fld_staff_role']) ?></td>
                         <td>
                             <a href="<?= BASE_URL ?>staffcontroller/edit/<?= rawurlencode($row['fld_staff_num']) ?>" class="btn btn-sm btn-warning" title="Edit"><i class="bi bi-pencil"></i></a>
                             <a href="<?= BASE_URL ?>staffcontroller/delete/<?= rawurlencode($row['fld_staff_num']) ?>" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure to delete?');"><i class="bi bi-trash"></i></a>
