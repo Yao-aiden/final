@@ -8,6 +8,7 @@
   <?php if (isset($listName)): ?>
     <link rel="stylesheet" href="https://cdn.datatables.net/v/bs5/dt-2.3.5/b-3.2.5/b-html5-3.2.5/datatables.min.css">
     <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script defer src="https://cdn.datatables.net/v/bs5/dt-2.3.5/b-3.2.5/b-html5-3.2.5/datatables.min.js"></script>
     <script defer src="<?= BASE_URL ?>js/list.js"></script>
   <?php endif; ?>
