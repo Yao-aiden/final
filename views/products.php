@@ -1,4 +1,5 @@
 <?php
+$listName = 'Products';
 ob_start();
 ?>
 
@@ -153,7 +154,7 @@ ob_start();
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover" data-list="<?= $listName ?>">
                 <thead class="table-dark">
                     <tr>
                         <th>Product ID</th>
