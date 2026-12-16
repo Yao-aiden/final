@@ -13,12 +13,14 @@
                 Home
               </a>
             </li>
+            <?php if (IS_ADMIN): ?>
             <li class="nav-item mb-3">
-              <a href="" class="text-decoration-none text-white">
+              <a href="<?= BASE_URL ?>dashboardcontroller/index" class="text-decoration-none text-white">
                 <i class="bi bi-bar-chart-line-fill me-2"></i>
                 Dashboard
               </a>
             </li>
+            <?php endif; ?>
             <!-- Add more menus -->
              <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>productcontroller/index" class="text-decoration-none text-white">
@@ -26,18 +28,22 @@
                 Products
               </a>
             </li>
+            <?php if (IS_ADMIN): ?>
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>customercontroller/index" class="text-decoration-none text-white">
                 <i class="bi bi-bar-chart-line-fill me-2"></i>
                 Customers
               </a>
             </li>
+            <?php endif; ?>
+            <?php if (IS_ADMIN): ?>
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>staffcontroller/index" class="text-decoration-none text-white">
                 <i class="bi bi-bar-chart-line-fill me-2"></i>
                 Staffs
               </a>
             </li>
+            <?php endif; ?>
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>ordercontroller/index" class="text-decoration-none text-white">
                 <i class="bi bi-bar-chart-line-fill me-2"></i>

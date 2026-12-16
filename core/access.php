@@ -18,3 +18,27 @@ if (!$staff) {
 }
 define('CURRENT_STAFF', $staff);
 define('IS_ADMIN', $staff['fld_staff_role'] === 'Admin');
+
+if ($route === '') return;
+$parts = explode('/', $route);
+$page = $parts[0];
+$action = $parts[1] ?? 'index';
+$crud = ['index', 'save', 'edit', 'update', 'delete'];
+$allowed = [
+    'productcontroller' => IS_ADMIN ? $crud : ['index'],
+    'ordercontroller' => array_merge($crud, ['invoice']),
+    'orderdetailcontroller' => $crud
+];
+if (IS_ADMIN) {
+    $allowed['customercontroller'] = $crud;
+    $allowed['staffcontroller'] = $crud;
+    $allowed['dashboardcontroller'] = ['index'];
+}
+if (!in_array($action, $allowed[$page] ?? [], true)) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+if (in_array($action, ['save', 'update'], true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('POST required.');
+}
