@@ -29,7 +29,10 @@ ob_start();
 
         <hr>
 
-        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
+        <?php if (isset($uploadError)): ?>
+            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($uploadError) ?></div>
+        <?php endif; ?>
+        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
             <div class="row g-3">
                 <div class="col-md-3">
                     <label for="pid" class="form-label">Product ID <span class="text-danger" aria-hidden="true">*</span></label>
@@ -113,7 +116,12 @@ ob_start();
                 </div>
                 <div class="col-md-3">
                     <label for="product_image" class="form-label">Image</label>
-                    <input name="product_image" id="product_image" type="text" class="form-control" placeholder="Enter image filename" value="<?= htmlspecialchars($aproduct['fld_product_image'] ?? '') ?>">
+                    <input name="product_image" id="product_image" type="file" class="form-control" aria-describedby="imageHelp">
+                    <div id="imageHelp" class="form-text">JPG, PNG, GIF or WebP</div>
+                    <?php if (!empty($aproduct['fld_product_image'])): ?>
+                        <img class="img-thumbnail mt-2" width="100" alt="Current product" src="<?= BASE_URL ?>images/<?= htmlspecialchars($aproduct['fld_product_image']) ?>">
+                        <div class="form-text">Leave blank to keep this image.</div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -131,6 +139,18 @@ ob_start();
               <input type="hidden" name="original_product_num" value="<?php echo htmlspecialchars($aproduct['fld_product_num']); ?>">
             <?php endif; ?>
         </form>
+        <?php if (isset($submitted)): ?>
+        <script>
+            const productForm = document.getElementById('pid').form;
+            const submitted = <?= json_encode(array_intersect_key($submitted, array_flip([
+                'product_num', 'product_name', 'product_price', 'product_brand',
+                'product_condition', 'product_year', 'product_quantity'
+            ])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            for (const [name, value] of Object.entries(submitted)) {
+                productForm.elements[name].value = value;
+            }
+        </script>
+        <?php endif; ?>
     </div>
 </div>
 

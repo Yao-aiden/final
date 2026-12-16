@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../core/productimage.php';
+
 class ProductController extends Controller {
     private $model;
 
@@ -31,9 +33,55 @@ class ProductController extends Controller {
         ]);
     }
 
+    private function saveProduct($data, $editing) {
+        $current = null;
+        if ($editing) {
+            $current = $this->model->readById($data['original_product_num'] ?? '');
+            if (!$current) {
+                http_response_code(404);
+                exit('Product not found.');
+            }
+        }
+        if (empty($data)) {
+            http_response_code(413);
+            $this->flash('Upload too large. Please choose a smaller image.', 'danger');
+            $this->index();
+            return false;
+        }
+
+        $previous = $current['fld_product_image'] ?? '';
+        $uploaded = null;
+        try {
+            $uploaded = ProductImage::upload($_FILES['product_image'] ?? null);
+            $data['product_image'] = $uploaded ?? $previous;
+            if ($editing) {
+                $this->model->update($data);
+            } else {
+                $this->model->create($data);
+            }
+        } catch (RuntimeException $error) {
+            ProductImage::remove($uploaded);
+            $message = $error instanceof PDOException
+                ? 'Could not save the product. Please check the Product ID.'
+                : $error->getMessage();
+            $this->view('products', [
+                'products' => $this->model->readAll(),
+                'aproduct' => $current,
+                'submitted' => $data,
+                'uploadError' => $message
+            ]);
+            return false;
+        }
+
+        if ($uploaded !== null) {
+            ProductImage::remove($previous);
+        }
+        return true;
+    }
+
     public function save() {
         $data = $_POST;
-        $this->model->create($data);
+        if (!$this->saveProduct($data, false)) return;
         $this->flash('Product created successfully.', 'success');
         $this->index();
     }
@@ -51,7 +99,7 @@ class ProductController extends Controller {
 
     public function update() {
         $data = $_POST;
-        $this->model->update($data);
+        if (!$this->saveProduct($data, true)) return;
         $this->flash('Product updated successfully.', 'success');
         $this->index();
     }
@@ -62,6 +110,7 @@ class ProductController extends Controller {
             exit;
         }
         $this->model->delete($id);
+        ProductImage::remove($aproduct['fld_product_image']);
         $this->flash('Product deleted successfully.', 'danger');
         $this->index();
     }
