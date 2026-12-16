@@ -7,3 +7,6 @@ database.sql
 config.php
 *.sql
 !schema.sql
+
+/images/uploads/*
+!/images/uploads/.htaccess
