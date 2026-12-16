@@ -1,5 +1,6 @@
 <?php
 $orderDate = $aorder['fld_order_date'] ?? date('Y-m-d');
+$listName = 'Orders';
 ob_start();
 ?>
 
@@ -75,7 +76,7 @@ ob_start();
         </div>
         <hr>
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover" data-list="<?= $listName ?>">
                 <thead class="table-dark"><tr><th>Order No.</th><th>Date</th><th>Staff</th><th>Customer</th><th>Actions</th></tr></thead>
                 <tbody>
                     <?php if (!empty($orders)): ?>
