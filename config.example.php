@@ -6,3 +6,5 @@ const TURNSTILE_SITE = '';
 const TURNSTILE_SECRET = '';
 const TURNSTILE_HOST = 'lrgs.ftsm.ukm.my';
 const LOCAL_TEST = false;
+const GEMINI_API_KEY = '';
+const GEMINI_MODEL = 'gemini-3.1-flash-lite';
