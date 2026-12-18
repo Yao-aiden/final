@@ -14,7 +14,9 @@ class AuthController extends Controller {
         curl_close($curl);
         if (($result['success'] ?? false) !== true) return false;
         $test = $result['metadata']['result_with_testing_key'] ?? false;
-        return LOCAL_TEST ? $test : (!$test && ($result['hostname'] ?? '') === TURNSTILE_HOST);
+        if (LOCAL_TEST) return $test;
+        return !$test && ($result['hostname'] ?? '') === TURNSTILE_HOST
+            && ($result['action'] ?? '') === 'uiflow_login';
     }
 
     public function login() {

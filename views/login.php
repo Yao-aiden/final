@@ -17,7 +17,7 @@
                     <?php if (LOCAL_TEST): ?>
                         <small class="text-secondary">Local demo · Turnstile test mode</small>
                     <?php endif; ?>
-                    <div class="cf-turnstile my-2" data-sitekey="<?= htmlspecialchars(TURNSTILE_SITE) ?>" data-size="flexible"></div>
+                    <div class="cf-turnstile my-2" data-sitekey="<?= htmlspecialchars(TURNSTILE_SITE) ?>" data-action="uiflow_login" data-size="flexible"></div>
                     <button class="btn btn-primary w-100" type="submit">Log in</button>
                 </form>
             </div>
