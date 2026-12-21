@@ -10,3 +10,6 @@ config.php
 
 /images/uploads/*
 !/images/uploads/.htaccess
+
+/worker/.wrangler/
+/worker/.dev.vars*
