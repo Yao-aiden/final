@@ -14,6 +14,9 @@
 <?php if ($incomplete): ?>
     <div class="alert alert-warning">Some order lines are missing a date, quantity or product price and were excluded.</div>
 <?php endif; ?>
+<?php if ($relayHash): ?>
+    <p id="analysis-status" role="status">Loading Gemini insights…</p>
+<?php endif; ?>
 <?php if ($notice): ?>
     <div class="alert alert-warning" role="alert"><?= htmlspecialchars($notice) ?></div>
 <?php endif; ?>
@@ -43,7 +46,11 @@
                 <?php if (count($months) === 1): ?>
                     <p class="small text-secondary">Only one month is available. A trend needs at least two months.</p>
                 <?php endif; ?>
-                <?php if ($insights): ?>
+                <?php if ($relayHash): ?>
+                    <div class="alert alert-info" hidden><strong>Gemini · Monthly sales</strong>
+                        <p class="mb-0" id="ai-monthly"></p>
+                    </div>
+                <?php elseif ($insights): ?>
                     <div class="bg-light rounded p-3">
                         <h4 class="h6 text-primary">Gemini analysis</h4>
                         <p class="mb-0"><?= htmlspecialchars($insights['monthly']) ?></p>
@@ -57,7 +64,11 @@
             <div class="card-body">
                 <h3 class="h5"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Best-Selling Products</h3>
                 <p class="text-muted">Ranked by total units sold across all recorded months</p>
-                <?php if ($insights): ?>
+                <?php if ($relayHash): ?>
+                    <div class="alert alert-info" hidden><strong>Gemini · Best sellers</strong>
+                        <p class="mb-0" id="ai-products"></p>
+                    </div>
+                <?php elseif ($insights): ?>
                     <div class="bg-light rounded p-3 mb-3">
                         <h4 class="h6 text-primary">Gemini analysis</h4>
                         <p class="mb-0"><?= htmlspecialchars($insights['products']) ?></p>
@@ -86,6 +97,44 @@
         </section>
     </div>
 </div>
+<?php endif; ?>
+<?php if ($relayHash): ?>
+<script>
+(async () => {
+    const status = document.getElementById('analysis-status');
+    try {
+        const signed = await fetch(location.pathname, {
+            method: 'POST', headers: {'X-Uiflow': 'sales'},
+            body: new URLSearchParams({time: Math.floor(Date.now()/1000)})
+        });
+        if (!signed.ok) throw new Error();
+        const reply = await fetch(<?= json_encode(RELAY_URL . '/sales') ?>, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(await signed.json()), credentials: 'omit',
+            referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(35000)
+        });
+        if (reply.status === 429) {
+            status.textContent = 'Gemini quota reached. Try again later.';
+            return;
+        }
+        if (!reply.ok) throw new Error();
+        const checked = await fetch(location.pathname, {
+            method: 'POST', headers: {'X-Uiflow': 'sales'},
+            body: new URLSearchParams(await reply.json())
+        });
+        if (!checked.ok) throw new Error();
+        const insights = await checked.json();
+        for (const field of ['monthly','products']) {
+            const el = document.getElementById('ai-' + field);
+            el.textContent = insights[field];
+            el.parentElement.hidden = false;
+        }
+        status.hidden = true;
+    } catch {
+        status.textContent = 'Gemini is unavailable. The tables show current order data.';
+    }
+})();
+</script>
 <?php endif; ?>
 <?php
 $content = ob_get_clean();

@@ -12,3 +12,13 @@ The build uses five separate `tbl_final_*` tables. Check the target database bef
 4. Test both demo accounts through the login form. Confirm that only the administrator can open the dashboard. Verify filtered Excel exports and product thumbnails.
 5. Compare the monthly totals and product rankings with the order details. Check both Gemini insights separately from the tables. A single month cannot establish a trend.
 6. Sign out and check that protected pages redirect to login again.
+
+## Optional Cloudflare Worker
+
+The relay is off unless the production config defines RELAY_URL as the HTTPS Worker origin without a trailing slash. Keep LOCAL_TEST enabled only on loopback. Never upload the worker directory to the PHP site.
+
+Deploy worker/wrangler.jsonc with three encrypted Worker secrets. TURNSTILE_SECRET and GEMINI_API_KEY are the course credentials. RELAY_KEY is the lowercase hexadecimal HMAC-SHA256 of the UTF-8 string uiflow-relay-v1 keyed by the course Turnstile secret. Rotate both related bindings together. Keep the model in the Worker consistent with the PHP config.
+
+The browser sends only a Turnstile token or a signed summary to the Worker. PHP verifies the proof against a session challenge and the submitted token. Only the admin dashboard can sign sales requests. The browser supplies UTC for the short Worker request window. PHP checks the signed analysis against the current data before caching. The school's HTTP connection still exposes sessions and login data to network interception. Use isolated demo accounts only.
+
+Run node worker/test.mjs and php worker/relay-test.php before publishing. Test both roles on the live site after switching the relay on.

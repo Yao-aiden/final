@@ -1,8 +1,13 @@
 <?php
+require_once __DIR__ . '/../core/relay.php';
 class AuthController extends Controller {
     private function verifyCaptcha($token) {
         if (!is_string($token) || $token === '' || strlen($token) > 2048 ||
             TURNSTILE_SECRET === '' || TURNSTILE_SITE === '') return false;
+
+        if (Relay::enabled()) {
+            return Relay::verify($token, $_POST['challenge'] ?? '', $_POST['proof'] ?? '');
+        }
 
         $curl = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
         curl_setopt_array($curl, [

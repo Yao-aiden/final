@@ -21,12 +21,15 @@ for (const patch of [{success:false},{action:'other'},{hostname:'other'},{cdata:
 result = good;
 const login = await call('login',{token:'sample'});
 assert.equal((await login.json()).proof, mac('login:'+good.cdata+':'+createHash('sha256').update('sample').digest('hex')));
-const body = JSON.stringify({time:Math.floor(Date.now()/1000),data:{monthly:[],products:[]}});
+const hash = 'a'.repeat(64);
+const body = JSON.stringify({hash,time:Math.floor(Date.now()/1000),data:{monthly:[],products:[]}});
 const tag = mac('sales:'+body);
 assert.equal((await call('sales',{body:body+' ',tag})).status,403);
-const old = '{"time":1}';
+const old = JSON.stringify({hash,time:1});
 assert.equal((await call('sales',{body:old,tag:mac('sales:'+old)})).status,403);
 const insights = {monthly:'one month',products:'sales'};
 result = {candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(insights)}]}}]};
-assert.deepEqual(await (await call('sales',{body,tag})).json(),insights);
+const signed = await (await call('sales',{body,tag})).json();
+assert.deepEqual(JSON.parse(signed.body),insights);
+assert.equal(signed.tag,mac('insights:'+hash+':'+signed.body));
 console.log('Worker validation tests passed');

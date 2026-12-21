@@ -17,12 +17,52 @@
                     <?php if (LOCAL_TEST): ?>
                         <small class="text-secondary">Local demo · Turnstile test mode</small>
                     <?php endif; ?>
-                    <div class="cf-turnstile my-2" data-sitekey="<?= htmlspecialchars(TURNSTILE_SITE) ?>" data-action="uiflow_login" data-size="flexible"></div>
+                    <?php if (Relay::enabled()): ?>
+                        <?php $nonce = Relay::challenge(); ?>
+                        <input type="hidden" name="challenge" value="<?= $nonce ?>">
+                        <input type="hidden" name="proof">
+                        <div class="alert alert-warning" role="alert" id="verification-error" hidden></div>
+                    <?php endif; ?>
+                    <div <?= isset($nonce) ? 'data-cdata="' . $nonce . '"' : '' ?> class="cf-turnstile my-2" data-sitekey="<?= htmlspecialchars(TURNSTILE_SITE) ?>" data-action="uiflow_login" data-size="flexible"></div>
                     <button class="btn btn-primary w-100" type="submit">Log in</button>
                 </form>
             </div>
         </div>
     </div>
 </main>
+<?php if (Relay::enabled()): ?>
+<script>
+const form = document.querySelector('form');
+form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const error = document.getElementById('verification-error');
+    const token = new FormData(form).get('cf-turnstile-response');
+    if (!token) {
+        error.hidden = false;
+        error.textContent = 'Please complete verification before logging in.';
+        return;
+    }
+    button.disabled = true;
+    try {
+        const reply = await fetch(<?= json_encode(RELAY_URL . '/login') ?>, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({token}), credentials: 'omit', referrerPolicy: 'no-referrer',
+            signal: AbortSignal.timeout(15000)
+        });
+        const result = await reply.json();
+        if (!reply.ok || !result.proof) throw new Error();
+        form.elements.proof.value = result.proof;
+        form.submit();
+    } catch {
+        error.hidden = false;
+        error.textContent = 'Verification failed. Refresh the page and try again.';
+        button.disabled = false;
+        window.turnstile?.reset();
+    }
+});
+</script>
+<?php endif; ?>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <?php require __DIR__ . '/footer.php'; ?>
