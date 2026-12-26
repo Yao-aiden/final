@@ -3,7 +3,7 @@
     <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
             <h2 class="mb-1">Dashboard</h2>
-            <p class="text-muted mb-0">Sales use current product prices, as shown on invoices.</p>
+            <p class="text-muted mb-0">Sales use the unit prices saved on invoices. Earlier orders use prices recorded at migration.</p>
         </div>
         <a class="btn btn-outline-primary" href="<?= BASE_URL ?>dashboardcontroller/index">
             <i class="bi bi-arrow-clockwise me-1"></i>Refresh orders

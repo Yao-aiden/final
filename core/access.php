@@ -61,3 +61,10 @@ if ($action === 'delete' && isset($parts[2])) {
         exit;
     }
 }
+
+if ($page === 'orderdetailcontroller' || ($page === 'ordercontroller' && $action === 'invoice')) {
+    require_once 'core/pricedorders.php';
+    $controller = $page === 'orderdetailcontroller' ? new FinalDetailController() : new FinalOrderController();
+    call_user_func_array([$controller, $action], array_slice($parts, 2));
+    exit;
+}

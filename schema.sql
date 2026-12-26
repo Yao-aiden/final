@@ -60,3 +60,10 @@ ALTER TABLE tbl_orders_a215501
   ADD FOREIGN KEY (fld_staff_num) REFERENCES tbl_staffs_a215501(fld_staff_num) ON UPDATE CASCADE ON DELETE RESTRICT;
 ALTER TABLE tbl_orders_details_a215501
   ADD FOREIGN KEY (fld_product_num) REFERENCES tbl_products_a215501(fld_product_num) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+-- Existing orders have no original price. Freeze the current catalogue price once.
+ALTER TABLE tbl_orders_details_a215501 ADD COLUMN fld_unit_price DECIMAL(16,2) NULL;
+UPDATE tbl_orders_details_a215501 d
+JOIN tbl_products_a215501 p ON p.fld_product_num = d.fld_product_num
+SET d.fld_unit_price = ROUND(p.fld_product_price, 2) WHERE d.fld_unit_price IS NULL;
+ALTER TABLE tbl_orders_details_a215501 MODIFY fld_unit_price DECIMAL(16,2) NOT NULL;

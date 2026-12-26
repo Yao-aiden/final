@@ -22,3 +22,7 @@ Deploy worker/wrangler.jsonc with three encrypted Worker secrets. TURNSTILE_SECR
 The browser sends only a Turnstile token or a signed summary to the Worker. PHP verifies the proof against a session challenge and the submitted token. Only the admin dashboard can sign sales requests. The browser supplies UTC for the short Worker request window. PHP checks the signed analysis against the current data before caching. The school's HTTP connection still exposes sessions and login data to network interception. Use isolated demo accounts only.
 
 Run node worker/test.mjs and php worker/relay-test.php before publishing. Test both roles on the live site after switching the relay on.
+
+## Invoice upgrade
+
+For an existing Final installation, back up the five tables and pause writes. Run only the SQL from the Final upgrade comment to the end of the generated SQL file, once. Check for orphan references before applying the constraints. Compare order counts and invoice totals before resuming traffic with the new PHP release. MySQL DDL commits implicitly. Keep the backup for rollback. Earlier prices cannot be reconstructed, so the upgrade records catalogue prices at migration. A fresh installation uses the whole generated schema.

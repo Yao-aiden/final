@@ -2,11 +2,11 @@
 class DashboardModel {
     public function summary() {
         $db = (new Database())->getConnection();
-        // Use the same product prices as the invoice. Orders have no stored sale price.
+        // Use the unit prices saved on invoice lines.
         $sql = "SELECT DATE_FORMAT(o.fld_order_date, '%Y-%m') AS month,
                        d.fld_product_num AS id, p.fld_product_name AS name,
                        SUM(d.fld_order_detail_quantity) AS units,
-                       SUM(ROUND(p.fld_product_price * 100) * d.fld_order_detail_quantity) AS cents
+                       SUM(ROUND(d.fld_unit_price * 100) * d.fld_order_detail_quantity) AS cents
                 FROM tbl_orders_a215501 o
                 JOIN tbl_orders_details_a215501 d ON d.fld_order_num = o.fld_order_num
                 LEFT JOIN tbl_products_a215501 p ON p.fld_product_num = d.fld_product_num
