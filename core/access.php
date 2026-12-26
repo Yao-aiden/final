@@ -42,3 +42,10 @@ if (in_array($action, ['save', 'update'], true) && $_SERVER['REQUEST_METHOD'] !=
     http_response_code(405);
     exit('POST required.');
 }
+
+// The course controller renders the order stored in the session after each write.
+// Bind it to this request, even if another tab has opened a different order.
+if ($page === 'orderdetailcontroller' && in_array($action, ['save', 'update', 'delete'], true)) {
+    require_once 'models/ordercontext.php';
+    $_SESSION['current_order_num'] = OrderContext::resolve($action, $_POST, $parts[2] ?? null);
+}
