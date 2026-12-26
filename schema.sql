@@ -53,3 +53,10 @@ CREATE TABLE `tbl_orders_details_a215501` (
   `fld_order_detail_quantity` int DEFAULT NULL,
   PRIMARY KEY (`fld_order_detail_num`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Final upgrade: protect invoice references (existing installations run this section once).
+ALTER TABLE tbl_orders_a215501
+  ADD FOREIGN KEY (fld_customer_num) REFERENCES tbl_customers_a215501(fld_customer_num) ON UPDATE CASCADE ON DELETE RESTRICT,
+  ADD FOREIGN KEY (fld_staff_num) REFERENCES tbl_staffs_a215501(fld_staff_num) ON UPDATE CASCADE ON DELETE RESTRICT;
+ALTER TABLE tbl_orders_details_a215501
+  ADD FOREIGN KEY (fld_product_num) REFERENCES tbl_products_a215501(fld_product_num) ON UPDATE CASCADE ON DELETE RESTRICT;

@@ -49,3 +49,15 @@ if ($page === 'orderdetailcontroller' && in_array($action, ['save', 'update', 'd
     require_once 'models/ordercontext.php';
     $_SESSION['current_order_num'] = OrderContext::resolve($action, $_POST, $parts[2] ?? null);
 }
+
+if ($action === 'delete' && isset($parts[2])) {
+    require_once 'models/orderreferences.php';
+    if (OrderReferences::inUse($page, $parts[2])) {
+        $_SESSION['flash'] = [
+            'message' => 'Cannot delete this record because an order still uses it.',
+            'context' => 'warning'
+        ];
+        header('Location: ' . BASE_URL . $page . '/index', true, 303);
+        exit;
+    }
+}
